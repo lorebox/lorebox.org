@@ -1,0 +1,52 @@
+---
+import MessageAlert from '@lucide/astro/icons/message-square-exclamation-point';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import { ui } from '../../tools/content.mjs';
+
+const messages = ui.notices;
+const label = ui.requires;
+type Props = {compact: true; topic: 'rules' | 'hooks' | 'site'} | {compact?: false; topic: keyof typeof messages};
+const props = Astro.props;
+const [before, after] = messages[props.topic];
+---
+{import.meta.env.HAS_MAX_SERVER && (props.compact ? (
+  <a class="requirement" href="/maxloreserver/">
+    <MessageAlert size={15} aria-hidden="true" />
+    {label}
+    <ChevronRight size={15} aria-hidden="true" />
+  </a>
+) : (
+  <div role="note" class="requirement-note" data-pagefind-ignore>
+    <MessageAlert size={21} aria-hidden="true" />
+    <div>{before}<a href="/maxloreserver/">MaxLoreServer</a>{after}</div>
+  </div>
+))}
+<style>
+  .requirement {
+    display:inline-flex; align-items:center; justify-content:center; gap:.42rem;
+    font-size:.84rem; font-weight:550; line-height:1.45; text-decoration:none;
+    color:var(--link); background:color-mix(in srgb,var(--link) 7%,transparent);
+    border:1px solid color-mix(in srgb,var(--link) 18%,transparent);
+    border-radius:1.5rem; padding:.35rem .7rem; white-space:nowrap;
+  }
+  @media (max-width:36rem) {
+    .requirement { font-size:clamp(.65rem,3vw,.8rem); padding:.3rem .45rem; gap:.25rem; }
+    .requirement :global(svg:last-child) { display:none; }
+  }
+  @media (max-width:25rem) {
+    .requirement :global(svg) { display:none; }
+  }
+  .requirement:hover { background:color-mix(in srgb,var(--link) 13%,transparent); }
+  .requirement-note {
+    --notice-accent:var(--sl-color-orange);
+    display:flex; align-items:flex-start; gap:.75rem; margin-top:1.25rem;
+    padding:.95rem 1.1rem; border-radius:.7rem; font-size:.96rem; line-height:1.65;
+    color:var(--sl-color-white);
+    background:color-mix(in srgb,var(--notice-accent) 9%,var(--sl-color-bg));
+    border:1px solid color-mix(in srgb,var(--notice-accent) 38%,transparent);
+  }
+  .requirement-note :global(svg) { color:var(--notice-accent); margin-top:.15rem; }
+  .requirement-note a { color:inherit; font-weight:650; text-decoration:underline; text-underline-offset:.18em; }
+  .requirement-note a:hover { color:var(--sl-color-text-accent); }
+  .requirement :global(svg), .requirement-note :global(svg) { flex-shrink:0; }
+</style>

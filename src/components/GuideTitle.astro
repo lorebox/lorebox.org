@@ -1,0 +1,30 @@
+---
+import { loadHome } from '../../tools/content.mjs';
+import PageTitle from 'starlight-theme-black/overrides/PageTitle.astro';
+import ServerNotice from './ServerNotice.astro';
+
+const notices = {
+  'docs/rules/configure': 'rules',
+  'docs/rules/checks': 'rules',
+  'docs/hooks/configure': 'hooks',
+  'docs/hooks/deliveries': 'hooks',
+  'docs/hooks/examples': 'hooks',
+  'docs/start/workspace': 'activity',
+  'docs/versions/comments': 'activity',
+  'docs/servers/register': 'site',
+  'docs/servers/status': 'site',
+  'docs/max/events': 'events',
+  'docs/maxloreserver/events': 'events',
+} as const;
+const { id } = Astro.locals.starlightRoute.entry;
+const topic = notices[id as keyof typeof notices];
+---
+{id === 'docs' ? <div class="help-title">
+  <h1 id="_top">{Astro.locals.starlightRoute.entry.data.title}</h1>
+  <p>LoreBox · {loadHome().intro}</p>
+</div> : <PageTitle />}
+<style>
+  .help-title h1 { font-size:clamp(2rem,4vw,2.55rem); line-height:1.2; font-weight:650; letter-spacing:-.04em; }
+  .help-title p { margin:.75rem 0 0; color:var(--muted-foreground); line-height:1.6; }
+</style>
+{topic && <ServerNotice topic={topic} />}

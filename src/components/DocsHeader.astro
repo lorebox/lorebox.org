@@ -1,0 +1,19 @@
+---
+import BrandLink from './BrandLink.astro';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import ThemeToggle from './ThemeToggle.astro';
+---
+<nav class="docs-header" aria-label={Astro.locals.starlightRoute.siteTitle}>
+  <BrandLink />
+  <SiteTitle />
+  <div class="search"><Search /></div>
+  <ThemeToggle />
+</nav>
+<style>
+  .docs-header { display:flex; align-items:center; gap:var(--sl-nav-gap); height:100%; }
+  /* SiteTitle supplies Black's desktop links and mobile menu. */
+  .docs-header :global(.site-title) { display:none; }
+  .search { margin-inline-start:auto; }
+  @media (max-width:30rem) { .docs-header { gap:.5rem; } }
+</style>

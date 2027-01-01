@@ -1,0 +1,12 @@
+---
+import Logo from '../assets/lorebox.svg';
+---
+<a href="/" class="brand" aria-label="LoreBox"><Logo aria-hidden="true" /></a>
+<style>
+  .brand { display: flex; flex-shrink: 0; }
+  .brand :global(svg) { display: block; width: auto; height: 1.8rem; }
+  :global([data-theme="dark"]) .brand {
+    --brand-accent: #914bff;
+    --brand-lettering: #fafafa;
+  }
+</style>

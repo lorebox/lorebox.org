@@ -1,0 +1,21 @@
+---
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+const { prev, next } = Astro.locals.starlightRoute.pagination;
+---
+{(prev || next) && <div class="pagination-links print:hidden">
+  {prev && <a rel="prev" href={prev.href} title={prev.label}><ArrowLeft size={16}/><span>{prev.label}</span></a>}
+  {next && <a rel="next" href={next.href} title={next.label}><span>{next.label}</span><ArrowRight size={16}/></a>}
+</div>}
+<style>
+  .pagination-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; margin-top:3rem; }
+  a { display:flex; align-items:center; min-width:0; gap:.75rem; padding:.85rem 1rem; border:1px solid var(--border); border-radius:var(--radius); color:var(--foreground); text-decoration:none; font-weight:500; font-size:.875rem; }
+  a:hover { background:var(--muted); }
+  a[rel="next"] { grid-column:2; justify-content:flex-end; }
+  a :global(svg) { flex:none; color:var(--muted-foreground); }
+  span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media(max-width:42rem) {
+    .pagination-links { grid-template-columns:minmax(0,1fr); }
+    a[rel="next"] { grid-column:1; }
+  }
+</style>

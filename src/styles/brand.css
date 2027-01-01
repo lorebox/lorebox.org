@@ -1,0 +1,41 @@
+@import '@fontsource-variable/inter';
+@import './navigation.css';
+
+:root {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --radius: .625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(.148 .004 228.8);
+  --primary: oklch(.491 .27 292.581);
+  --primary-foreground: oklch(.969 .016 293.756);
+  --border: oklch(.925 .005 214.3);
+  --muted: oklch(.963 .002 197.1);
+  --secondary-text: oklch(.46 .021 213.5);
+  --link: var(--primary);
+  --sl-font: var(--font-sans);
+  --sl-color-bg: var(--background);
+  --sl-color-bg-nav: var(--background);
+  --sl-color-bg-sidebar: var(--background);
+  --sl-color-hairline-shade: var(--border);
+  --sl-color-text-accent: var(--link);
+  --sl-color-accent: var(--primary);
+  --sl-color-text: var(--foreground);
+  --sl-nav-pad-x: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+@media (max-width: 24rem) {
+  :root { --sl-nav-pad-x: .5rem; }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(.148 .004 228.8);
+  --foreground: oklch(.987 .002 197.1);
+  --primary: oklch(.432 .232 292.759);
+  --border: oklch(1 0 0 / 10%);
+  --muted: oklch(.275 .011 216.9);
+  --secondary-text: oklch(.723 .014 214.4);
+  --link: oklch(.8 .12 293);
+}
+
+:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }

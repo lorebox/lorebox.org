@@ -1,0 +1,95 @@
+---
+import ServerOverview from '../components/ServerOverview.astro';
+import Beams from '../components/Beams.astro';
+import Navigation from '../components/Navigation.astro';
+import ThemeProvider from '../components/ThemeProvider.astro';
+import { loadHome, selectContent, ui } from '../../tools/content.mjs';
+import { eventGuide } from '../../tools/site.mjs';
+
+import Check from '@lucide/astro/icons/check';
+import Minus from '@lucide/astro/icons/minus';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+
+export function getStaticPaths() {
+  const home = loadHome();
+  const server = home.overview?.server;
+  return server ? [{ params: { product: 'maxloreserver' }, props: { home, server } }] : [];
+}
+const { home, server } = Astro.props;
+const copy = ui.product;
+---
+<!doctype html>
+<html lang={home.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{server.name} · LoreBox</title>
+    <meta name="description" content={[server.tagline,server.intro].filter(Boolean).join(" ")}/>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ThemeProvider />
+  </head>
+  <body>
+    <header><Navigation /></header>
+    <main>
+      <ServerOverview {server} eventGuide={eventGuide(selectContent())} />
+      <section class="compare">
+        <h2 id="compare">{server.compare}</h2>
+        <div class="frame">
+          <table aria-labelledby="compare">
+            <thead><tr>
+              <th scope="col">LoreBox</th>
+              <th scope="col">{copy.official}</th>
+              <th scope="col">Max<wbr/>Lore<wbr/>Server</th>
+            </tr></thead>
+            <tbody>
+              {server.features.map(([feature,shared]:[string,boolean]) =>
+                <tr>
+                  <th scope="row">{feature}</th>
+                  <td class:list={{no:!shared}}>{shared ? <Check size={20} role="img" aria-label={copy.yes}/> : <Minus size={20} role="img" aria-label={copy.no}/>}</td>
+                  <td><Check size={20} role="img" aria-label={copy.yes}/></td>
+                </tr>)}
+            </tbody>
+          </table>
+        </div>
+        <a href="/docs/servers/choose/">{server.choose}<ArrowRight size={16}/></a>
+      </section>
+      <footer>
+        <Beams reverse/>
+        <h2>{server.closing}</h2>
+        <p>{server.subtitle}</p>
+        <a href="/docs/maxloreserver/install/">{server.tasks.install.label}<ArrowRight size={16}/></a>
+        <a href="/docs/servers/register/">{server.sections.integration.links["servers/register"]}<ArrowRight size={16}/></a>
+      </footer>
+    </main>
+  </body>
+</html>
+<style>
+  footer { position:relative; isolation:isolate; text-align:center; padding:5rem 1rem; }
+  footer h2 { margin-bottom:.75rem; }
+  footer a { margin:1.5rem .4rem 0; padding:.8rem 1rem; background:var(--background); border:1px solid var(--border); border-radius:var(--radius); }
+  footer a:first-of-type { background:var(--primary); color:var(--primary-foreground); }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  header { height:var(--sl-nav-height); padding:0 var(--sl-nav-pad-x); border-bottom:1px solid var(--border); }
+  main { --tint:color-mix(in srgb,var(--link) 7%,transparent); }
+  p { line-height:1.65; color:var(--secondary-text); margin:0; }
+  section { width:min(90%,65rem); margin:auto; padding:4rem 0; border-top:1px solid var(--border); }
+  h2 { text-align:center; font-size:clamp(1.6rem,4vw,2.25rem); letter-spacing:-.045em; margin:0 0 2.3rem; text-wrap:balance; }
+  a { color:var(--link); display:inline-flex; align-items:center; gap:.45rem; text-decoration:none; font-weight:580; font-size:.925rem; }
+  a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .compare { text-align:center; }
+  .frame { overflow:hidden; border:1px solid var(--border); border-radius:1rem; margin:0 auto 1.7rem; }
+  table { width:100%; border-spacing:0; table-layout:fixed; font-size:.96rem; overflow-wrap:anywhere; }
+  th,td { padding:1rem; line-height:1.5; }
+  tbody :is(th,td) { border-top:1px solid var(--border); }
+  th:first-child { text-align:left; width:52%; padding-left:1.5rem; }
+  tbody th { font-weight:450; }
+  tr > :last-child { color:var(--link); background:var(--tint); }
+  td :global(svg) { vertical-align:middle; }
+  td.no { color:var(--secondary-text); }
+  @media(max-width:46rem) {
+    section { padding:2.8rem 0; }
+    table { font-size:.82rem; }
+    th,td { padding:.7rem .28rem; }
+    th:first-child { width:40%; padding-left:.6rem; }
+  }
+</style>

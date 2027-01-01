@@ -1,0 +1,77 @@
+---
+import { ui } from '../../tools/content.mjs';
+
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+const { pictures, alts, compact = false } = Astro.props;
+---
+    <div class:list={["gallery",{compact}]}>
+      <div class="shots">
+        {pictures.map((pic: ImageMetadata, i: number) => <a data-shot href={pic.src}>
+          <img src={pic.src} width={pic.width} height={pic.height} loading="lazy" decoding="async" alt={alts[i]} />
+        </a>)}
+      </div>
+      {pictures.length > 1 && <div class="controls" hidden>
+        <button type="button" data-step="-1" aria-label={ui.prev}><ChevronLeft size={22}/></button>
+        <div class="dots" aria-hidden="true">{pictures.map(() => <span />)}</div>
+        <span role="status" aria-atomic="true">1 / {pictures.length}</span>
+        <button type="button" data-step="1" aria-label={ui.next}><ChevronRight size={22}/></button>
+      </div>}
+    </div>
+<script>
+  for (const group of document.querySelectorAll('.gallery')) {
+    const controls = group.querySelector<HTMLElement>('.controls');
+    if (!controls) continue;
+    const slides = group.querySelectorAll<HTMLElement>('.shots a');
+    const status = controls.querySelector('[role=status]')!;
+    const dots = controls.querySelectorAll('.dots span');
+    let current = 0;
+    const show = (index: number) => {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => slide.hidden = i !== current);
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+      status.textContent = (current + 1) + ' / ' + slides.length;
+    };
+    show(0);
+    controls.hidden = false;
+    for (const button of controls.querySelectorAll('button')) {
+      button.addEventListener('click', () => show(current + Number(button.dataset.step)));
+    }
+  }
+</script>
+<style>
+  .gallery { position:relative; margin:auto; }
+  .shots { display:grid; gap:1.5rem; }
+  a:not([hidden]) { display:block; cursor:zoom-in; border-radius:clamp(.65rem,1.3vw,1rem); }
+  img {
+    display:block; width:100%; height:auto; border-radius:inherit;
+    box-shadow:0 0 0 1px var(--border),0 0 0 1px color-mix(in srgb,var(--link) 14%,transparent),0 14px 48px -22px color-mix(in srgb,var(--link) 35%,transparent);
+  }
+  .controls:not([hidden]) {
+    display:flex; gap:1.4rem; justify-content:center; align-items:center;
+    position:absolute; top:100%; width:100%; margin-top:.75rem;
+  }
+  button {
+    display:grid; place-items:center; width:2.75rem; height:2.75rem;
+    color:var(--secondary-text); background:var(--background); border-radius:50%;
+    border:1px solid var(--border); box-shadow:0 3px 12px #2413500c; cursor:pointer;
+    transition:border-color .18s,color .18s,box-shadow .18s;
+  }
+  .gallery:hover button { color:var(--foreground); box-shadow:0 4px 15px #24135018; }
+  .controls button:is(:hover,:focus-visible) { color:var(--link); border-color:currentColor; }
+  .dots { display:flex; gap:.55rem; align-items:center; }
+  .dots span { width:.48rem; height:.48rem; border-radius:50%; background:color-mix(in srgb,var(--secondary-text) 35%,transparent); }
+  .dots .active { background:var(--link); }
+  [role=status] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .gallery:has(.controls:not([hidden])) { margin-bottom:3.5rem; }
+  @media(min-width:77rem) {
+    .gallery:not(.compact) {
+    .controls:not([hidden]) { inset:0; margin:0; justify-content:space-between; pointer-events:none; }
+    button { position:absolute; pointer-events:auto; }
+    button:first-child { right:calc(100% + 1.25rem); }
+    button:last-child { left:calc(100% + 1.25rem); }
+    .dots { position:absolute; top:calc(100% + 1.5rem); left:50%; transform:translateX(-50%); }
+    &:has(.controls:not([hidden])) { margin-bottom:2rem; }
+    }
+  }
+</style>

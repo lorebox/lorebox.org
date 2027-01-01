@@ -1,0 +1,81 @@
+---
+import { ui } from '../../tools/content.mjs';
+import { getCollection } from 'astro:content';
+import Search from '@lucide/astro/icons/search';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import FileText from '@lucide/astro/icons/file-text';
+const { sidebar } = Astro.locals.starlightRoute;
+const articles = await getCollection('docs');
+const picks = ['start/workspace','repositories/create','repositories/members','files/browse'];
+const order = picks.map(path => '/docs/' + path + '/');
+const terms = ui.terms;
+const guides = sidebar.flatMap(group => group.type === 'group' ? group.entries : [])
+  .flatMap(link => {
+    if (link.type !== 'link') return [];
+    const article = articles.find(page => link.href === '/' + page.id + '/');
+    if (!article) return [];
+    const rank = order.indexOf(link.href);
+    return [{href:link.href, title:article.data.title, description:article.data.description,
+      terms:terms[article.id] ?? '', rank:rank<0 ? order.length : rank}];
+  }).sort((a,b)=>a.rank-b.rank);
+const placeholder = ui.search;
+---
+{guides.length > 0 && <div class="guide-finder" data-pagefind-ignore>
+  <label hidden>
+    <Search size={21} aria-hidden="true"/>
+    <input type="search" aria-label={placeholder} placeholder={placeholder} autocomplete="off"/>
+  </label>
+  <h2 role="status" data-results={ui.results} data-none={ui.noResults}>{ui.recommended}</h2>
+  {guides.map(({href,title,description,terms},i)=>
+    <a href={href} hidden={i>=4} data-pick={i<4?'yes':'no'} data-terms={terms}>
+      <span><FileText size={19} aria-hidden="true"/></span>
+      <div><strong>{title}</strong><p>{description}</p></div>
+      <ArrowRight size={17} aria-hidden="true"/>
+    </a>)}
+</div>}
+<script>
+  const finder = document.querySelector<HTMLElement>('.guide-finder');
+  if (finder) {
+    const field = finder.querySelector('input')!;
+    const status = finder.querySelector<HTMLElement>('[role="status"]')!;
+    const initial = status.textContent;
+    const links = [...finder.querySelectorAll('a')];
+    function filter() {
+      const query = field.value.trim().toLowerCase();
+      let count = 0;
+      for (const link of links) {
+        const haystack = `${link.textContent} ${link.dataset.terms ?? ''}`.toLowerCase();
+        link.hidden = query ? !haystack.includes(query) : link.dataset.pick !== 'yes';
+        if (!link.hidden) count++;
+      }
+      status.textContent = !query ? initial : count ? status.dataset.results + ' (' + count + ')' : status.dataset.none!;
+    }
+    field.addEventListener('input', filter);
+    field.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') { field.value = ''; filter(); }
+      if (event.key === 'Enter' && field.value.trim()) links.find(link=>!link.hidden)?.click();
+    });
+    finder.querySelector('label')!.hidden = false;
+    filter();
+    window.addEventListener('pageshow',filter);
+  }
+</script>
+<style>
+  label:not([hidden]) { display:flex; align-items:center; gap:.8rem; border:1px solid var(--border); padding:0 1.1rem; border-radius:.85rem; box-shadow:0 3px 12px #00000009; color:var(--muted-foreground); background:var(--background); }
+  label:focus-within { border-color:var(--muted-foreground); box-shadow:0 0 0 4px var(--muted); }
+  input { color:var(--foreground); min-width:0; flex:1; height:3.45rem; font:inherit; font-size:1rem; outline:none; background:none; border:0; }
+  input::placeholder { color:var(--muted-foreground); }
+  h2 { font-size:1.14rem; font-weight:600; margin:2.2rem 0 .6rem; letter-spacing:-.02em; }
+  a:not([hidden]) { display:flex; align-items:center; gap:1rem; text-decoration:none; color:inherit; padding:1.1rem 0; border-bottom:1px solid var(--border); }
+  span { background:var(--muted); color:var(--foreground); border-radius:.65rem; display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:none; }
+  a > :global(svg) { flex:none; margin-left:auto; color:var(--muted-foreground); }
+  strong { font-size:1rem; font-weight:600; }
+  a:hover strong { text-decoration:underline; text-underline-offset:3px; }
+  p { margin:.24rem 0 0; color:var(--muted-foreground); font-size:.9rem; line-height:1.5; }
+  @media(max-width:32rem) {
+    span { display:none; }
+    input { font-size:.93rem; }
+    label:not([hidden]) { padding:0 .7rem; gap:.5rem; }
+  }
+</style>

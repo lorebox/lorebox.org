@@ -1,0 +1,27 @@
+---
+const { reverse = false } = Astro.props;
+// Adapt the NeoUI paths fan to SVG so it inherits the website palette.
+const paths = Array.from({length:14}, (_,i) =>
+  `M-40 ${470-i*8} C${180+i*30} ${260-i*16} ${520+i*22} ${120+i*6} 1140 ${-30+i*36}`);
+---
+<svg class:list={{reverse}} aria-hidden="true" viewBox="0 0 1100 440" preserveAspectRatio="none" fill="none" stroke="currentColor">
+  {paths.map((d,i) => <g>
+    <path {d} opacity=".22" stroke-width=".75"/>
+    <g style={{'--speed':(5+i*7%9*.6)+'s','--delay':-(i*1.7%6+2.4)+'s'}}>
+      <path {d} pathLength="100" class="light" stroke-dasharray="9 100" opacity=".2"/>
+      <path {d} pathLength="100" class="light" stroke-dasharray="0 3 6 100" opacity=".4"/>
+      <path {d} pathLength="100" class="light" stroke-dasharray="0 6 3 100" opacity=".85"/>
+    </g>
+  </g>)}
+</svg>
+<style>
+  svg { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; color:var(--link);
+    background:linear-gradient(transparent,var(--tint),transparent);
+    mask-image:radial-gradient(ellipse 42% 54% at center,#0002 25%,#000 100%); }
+  .reverse { transform:scaleX(-1); }
+  .light:first-child { stroke-width:3; }
+  .light { stroke-width:1.6; animation:travel var(--speed) linear var(--delay) infinite; }
+  @keyframes travel { to { stroke-dashoffset:-109; } }
+  @media(max-width:48rem) { svg { mask-image:radial-gradient(ellipse 64% 62% at center,#0001 60%,#000 100%); } }
+  @media(prefers-reduced-motion:reduce) { .light { animation-play-state:paused; } }
+</style>

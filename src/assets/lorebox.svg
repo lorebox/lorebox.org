@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 235.665 52">
+  <g fill="var(--brand-accent, #6920f6)" fill-rule="evenodd">
+    <path d="M16.15 8.18 30 1 49.5 13.5 29.29 24.2 30.46 16.85 36.75 13.5 28.82 8.35 14.98 15.53Z"/>
+    <path d="M48.12 23.91 45.65 38.5 22.1 50.87 25.5 29.5 31.28 33.17 30.24 39.83 39.87 34.82 42.34 20.24Z"/>
+    <path d="M13.73 45.91 2.35 38.5 6.4 13.63 23.21 24.3 16.26 27.98 11.01 24.67 9.3 34.83 20.68 42.24Z"/>
+  </g>
+  <g fill="var(--brand-lettering, #0b0c0e)" fill-rule="evenodd" transform="translate(62.18 13.25) scale(0.85) matrix(1 0 -0.16 1 0 0)">
+    <path transform="translate(0 0)" d="M0 0H6.45V24H21L17.54 30H0Z"/>
+    <path transform="translate(23.5 0)" d="M7.5 0H27V25.5L19.5 30H0V4.5ZM10.05 6 6.45 8.16V24H16.95L20.55 21.84V6Z"/>
+    <path transform="translate(54 0)" d="M0 0H26V15L19.5 19 27.5 30H20.2L12.2 19H6.45V30H0ZM6.45 5.95V13.15H16.25L19.55 11.12V5.95Z"/>
+    <path transform="translate(84.5 0)" d="M0 0H24L20.31 6H6.45V12.15H21L17.49 17.85H6.45V24H23.5L19.81 30H0Z"/>
+    <path transform="translate(111.5 0)" d="M0 0H25V11.5L20 14.5 26 18V26L19 30H0ZM6.45 5.7V12.15H15.55L18.55 10.35V5.7ZM6.45 17.85V24.3H16.55L19.55 22.586V17.85Z"/>
+    <path transform="translate(141 0)" d="M7.5 0H27V23.3246L22.0491 30H0V4.5ZM10.05 6 6.45 8.16V24H18.3991L20.55 21.0999V6Z"/>
+    <path d="M171 0 178 0 196.45 30 189.45 30Z"/>
+    <path fill="var(--brand-accent, #6920f6)" d="M184.837 7.299 190.955 -0.95 199.535 -0.95 188.726 13.623Z"/>
+    <path fill="var(--brand-accent, #6920f6)" d="M178.443 15.92 182.332 22.244 175.467 31.5 166.887 31.5Z"/>
+  </g>
+</svg>

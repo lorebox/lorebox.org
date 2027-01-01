@@ -1,0 +1,166 @@
+---
+import ServerLinks from './ServerLinks.astro';
+import ImageViewer from './ImageViewer.astro';
+import { ui } from '../../tools/content.mjs';
+import { projectLinks } from '../server-downloads.mjs';
+import Copy from '@lucide/astro/icons/copy';
+import FileCode from '@lucide/astro/icons/file-code';
+import { Code } from 'astro:components';
+import { Icon } from '@astrojs/starlight/components';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import BookOpen from '@lucide/astro/icons/book-open';
+import Download from '@lucide/astro/icons/download';
+import Package from '@lucide/astro/icons/package';
+import Logs from '@lucide/astro/icons/logs';
+import History from '@lucide/astro/icons/rotate-ccw-clock';
+import Beams from './Beams.astro';
+import ShotGallery from './ShotGallery.astro';
+import status from '../assets/screenshots/commands.status.png';
+import rules from '../assets/screenshots/rules.paths.png';
+import hooks from '../assets/screenshots/hooks.editor.png';
+import commands from '../assets/screenshots/commands.list.png';
+
+const { server, eventGuide } = Astro.props;
+const pictures = {integration:[status],push:[rules,hooks],commands:[commands]};
+const icons = {install:Package,operations:Logs,upgrade:History};
+const config = `[hooks.maxloreserver]
+enabled = true
+mode = "static"
+timeout_ms = 1000
+pre_failure_policy = "deny"
+
+[[hooks.maxloreserver.routes]]
+hook_point = "BranchPush"
+phase = "pre"
+url = "https://ci.example/check"
+
+[[hooks.maxloreserver.routes]]
+hook_point = "BranchPush"
+phase = "post"
+url = "https://ci.example/build"
+
+[[hooks.maxloreserver.routes]]
+hook_point = "BranchPush"
+phase = "response"
+url = "https://ci.example/status"`;
+---
+<div class="intro">
+  <Beams/>
+  <h1>{server.name}</h1>
+  <p class="tagline">{server.tagline}</p>
+  <p>{server.intro}</p>
+  <ServerLinks labels={server.actions} links={projectLinks()}>
+    <BookOpen slot="docs" size={18}/>
+    <Icon slot="github" name="github" size="1.1rem"/>
+    <Download slot="source" size={18}/>
+  </ServerLinks>
+</div>
+<div class="capabilities">
+  {Object.entries(server.sections).map(([key,{title,text,links,alts}]) => <article>
+    <div class="description">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div class="links">
+        {Object.entries(links).map(([path,label]) => (path !== "events" || eventGuide) &&
+          <a href={'/docs/'+(path === 'events' ? eventGuide : path)+'/'}>{label}<ArrowRight size={16}/></a>)}
+      </div>
+    </div>
+    <div class="media">
+      {pictures[key] ? <ShotGallery pictures={pictures[key]} {alts} compact/> :
+        <div class="editor">
+          <div class="bar">
+            <FileCode size={17}/> local.toml
+            <span role="status" data-success={ui.product.copied} data-error={ui.product.copyFailed}></span>
+            <button type="button" aria-label={ui.product.copy} title={ui.product.copy}><Copy size={16}/></button>
+          </div>
+          <Code code={config} lang="toml" theme="github-dark"/>
+        </div>}
+    </div>
+  </article>)}
+  <section>
+    <h2>{server.operations}</h2>
+    <div class="tasks">
+      {Object.entries(server.tasks).map(([path,{title,text,label}]) => {
+        const Glyph = icons[path];
+        return <div>
+          <Glyph size={26} aria-hidden="true"/>
+          <h3>{title}</h3><p>{text}</p>
+          <a href={'/docs/maxloreserver/'+path+'/'}>{label}<ArrowRight size={16}/></a>
+        </div>
+      })}
+    </div>
+  </section>
+</div>
+<ImageViewer />
+<script>
+  for (const editor of document.querySelectorAll('.editor')) {
+    const status = editor.querySelector<HTMLElement>('[role=status]')!;
+    const code = editor.querySelector('code')!;
+    let timer: number;
+    editor.querySelector('button')!.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        status.textContent = status.dataset.success!;
+      } catch {
+        status.textContent = status.dataset.error!;
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      timer = window.setTimeout(() => status.textContent = '', 3000);
+    });
+  }
+</script>
+<style>
+  .intro { text-align:center; position:relative; isolation:isolate; padding:clamp(5rem,9vw,9rem) 1rem; }
+  h1 { font-size:clamp(2rem,11vw,5rem); letter-spacing:-.065em; line-height:1.1; margin:0 0 1.6rem; }
+  p { color:var(--secondary-text); line-height:1.85; margin:0; }
+  .intro .tagline { color:var(--foreground); font-weight:550; font-size:clamp(1.05rem,2vw,1.4rem); margin-bottom:.65rem; text-wrap:balance; }
+  .intro p { max-width:40rem; margin:auto; text-wrap:balance; font-size:clamp(1rem,1.35vw,1.1rem); }
+  .links { display:flex; gap:.8rem 1rem; flex-wrap:wrap; margin-top:1.6rem; }
+  a,.bar button { display:inline-flex; align-items:center; gap:.45rem; color:var(--link); font-size:.95rem; font-weight:560; text-decoration:none; }
+  a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .capabilities { width:min(90%,75rem); margin:auto; }
+  article { display:grid; grid-template-columns:2fr 3fr; gap:6%; align-items:center; padding:clamp(2.5rem,5vw,5rem) 0; }
+  .media { min-width:0; }
+  h2 { font-size:clamp(1.6rem,2.55vw,2.25rem); letter-spacing:-.04em; line-height:1.35; margin:0 0 1.15rem; text-wrap:balance; }
+  .editor { overflow:hidden; background:#24292e; border-radius:1rem; color:#ddd; box-shadow:0 14px 42px -20px #15102966; }
+  .bar { display:flex; align-items:center; gap:.6rem; padding:.35rem .7rem .35rem 1.1rem; font:.8125rem monospace; background:#191d23; }
+  .bar span { margin-left:auto; font: .8rem var(--font-sans); color:#d4c8ff; }
+  .bar button { background:none; cursor:pointer; border:none; color:inherit; border-radius:.5rem; padding:.65rem; }
+  .bar button:hover { background:#ffffff15; }
+  .editor :global(pre.astro-code) { background-image:linear-gradient(125deg,#8362ff16,transparent 70%); }
+  .editor :global(.line:has(span)) { display:inline-block; min-width:100%; }
+  .editor :global(.line:nth-child(5n+9)) { background:#9772ff22; box-shadow:inset 3px 0 #af93ff; }
+  .editor :global(.line)::before { user-select:none; }
+  .editor :global(pre) { margin:0; padding:1rem 0; font:.8125rem/1.5 monospace; counter-reset:line; }
+  .editor :global(.line)::before { counter-increment:line; content:counter(line); display:inline-block; width:2.5em; margin-right:1.5em; text-align:right; color:#8894a5; }
+  section { padding:4rem 0 6rem; }
+  section h2 { text-align:center; margin-bottom:2.5rem; }
+  .tasks { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+  .tasks > div { padding:1.8rem; border:1px solid var(--border); border-radius:1rem; display:flex; flex-direction:column; align-items:start; }
+  .tasks :global(svg) { color:var(--link); }
+  .tasks > div > :global(svg) { padding:.7rem; background:var(--tint); border-radius:.8rem; }
+  .tasks > div:is(:hover,:focus-within) { border-color:color-mix(in srgb,var(--link) 42%,var(--border)); }
+  @media(prefers-reduced-motion:no-preference) {
+    .tasks > div, a :global(svg) { transition:transform .2s,border-color .2s; }
+    .tasks > div:is(:hover,:focus-within) { transform:translateY(-3px); }
+    .capabilities a:is(:hover,:focus-visible) :global(svg) { transform:translateX(3px); }
+  }
+  h3 { margin:1.25rem 0 .6rem; }
+  .tasks p { flex:1; margin-bottom:1.25rem; }
+  @media(min-width:56rem) {
+    article:nth-child(even) { grid-template-columns:3fr 2fr; }
+    article:nth-child(even) .media { order:-1; }
+  }
+  @media(max-width:55.99rem) {
+    article,.tasks { grid-template-columns:100%; gap:2rem; }
+    .editor :global(pre) { font-size:clamp(.6875rem,3vw,.8125rem); }
+  }
+  @media(max-width:36rem) {
+    .intro { padding-block:4rem; }
+  }
+</style>

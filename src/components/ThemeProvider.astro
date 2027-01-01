@@ -1,0 +1,12 @@
+<script is:inline>
+  (() => {
+    let theme;
+    try {
+      theme = localStorage.getItem('starlight-theme');
+    } catch { /* Use the default theme when storage is blocked. */ }
+    if (theme !== 'dark' && theme !== 'light') {
+      theme = 'dark';
+    }
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>

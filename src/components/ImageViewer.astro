@@ -1,0 +1,33 @@
+---
+import { ui } from '../../tools/content.mjs';
+---
+<dialog class="guide-image" aria-labelledby="image-caption" data-enlarge={ui.enlarge}>
+  <form method="dialog">
+    <span id="image-caption"></span>
+    <button>{ui.close}</button>
+  </form>
+  <div tabindex="0"><img alt="" /></div>
+</dialog>
+<script>
+  import { openImage, viewer } from '../image-viewer';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-shot]')) {
+    const image = link.querySelector('img')!;
+    link.setAttribute('aria-haspopup','dialog');
+    link.setAttribute('aria-label',viewer.dataset.enlarge + ' ' + image.alt);
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      openImage(image);
+    });
+  }
+</script>
+<style>
+  .guide-image { background:var(--background); color:var(--foreground); border:1px solid var(--border); border-radius:var(--radius); margin:auto; padding:0; max-width:96vw; max-height:94dvh; }
+  .guide-image[open] { display:flex; flex-direction:column; }
+  .guide-image::backdrop { background:rgb(0 0 0 / .68); }
+  .guide-image div { overflow:auto; }
+  .guide-image img { display:block; margin-inline:auto; max-width:none; height:auto; }
+  form { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; font-size:.9rem; }
+  form button { flex:none; cursor:pointer; border:1px solid var(--border); background:var(--muted); color:inherit; padding:.4rem .75rem; border-radius:var(--radius); }
+  :global(html:has(.guide-image[open])) { overflow:hidden; }
+</style>

@@ -1,0 +1,52 @@
+---
+import ShotGallery from './ShotGallery.astro';
+import ServerNotice from './ServerNotice.astro';
+import browse0 from '../assets/screenshots/homepage.asset-list.png';
+import browse1 from '../assets/screenshots/homepage.asset-grid.png';
+import diff0 from '../assets/screenshots/versions.discussion.png';
+import diff1 from '../assets/screenshots/versions.diff.png';
+import locks0 from '../assets/screenshots/assets.locks.png';
+import graph0 from '../assets/screenshots/versions.graph.png';
+import rules0 from '../assets/screenshots/rules.paths.png';
+import rules1 from '../assets/screenshots/rules.editor.png';
+import hooks0 from '../assets/screenshots/hooks.editor.png';
+import hooks1 from '../assets/screenshots/hooks.example.png';
+import roles0 from '../assets/screenshots/admin.users.png';
+import roles1 from '../assets/screenshots/admin.roles.png';
+import site0 from '../assets/screenshots/servers.status-view.png';
+import site1 from '../assets/screenshots/admin.s3.png';
+import site2 from '../assets/screenshots/admin.smtp.png';
+
+const { features } = Astro.props;
+const groups = [
+  { key: 'browse', pictures: [browse0, browse1] },
+  { key: 'diff', pictures: [diff0, diff1] },
+  { key: 'locks', pictures: [locks0] },
+  { key: 'graph', pictures: [graph0] },
+  { key: 'rules', pictures: [rules0, rules1] },
+  { key: 'hooks', pictures: [hooks0, hooks1] },
+  { key: 'roles', pictures: [roles0, roles1] },
+  { key: 'site', pictures: [site0, site1, site2] },
+];
+---
+{groups.map(({key, pictures}) => {
+  const {title, description, alts} = features[key];
+  return <article aria-labelledby={'feature-' + key}>
+    <div class="heading">
+      <h2 id={'feature-' + key}>{title}</h2>
+      {(key === "rules" || key === "hooks" || key === "site") && <ServerNotice compact topic={key} />}
+    </div>
+    <p>{description}</p>
+    <ShotGallery {pictures} {alts} />
+  </article>;
+})}
+<style>
+  article { text-align:center; margin-bottom:clamp(4rem,8vw,8rem); }
+  .heading { display:flex; align-items:center; justify-content:center; gap:clamp(.45rem,1.5vw,1rem); }
+  @media (max-width:36rem) {
+    .heading:has(a) h2 { font-size:clamp(.95rem,4.65vw,1.67rem); white-space:nowrap; }
+  }
+  h2 { margin:0; font-size:clamp(1.75rem,3vw,2.5rem); letter-spacing:-.045em; line-height:1.2; text-wrap:balance; }
+  p { color:var(--secondary-text); line-height:1.65; margin:.85rem auto clamp(1.6rem,3vw,2.6rem); max-width:48rem; font-size:clamp(1rem,1.3vw,1.125rem); text-wrap:balance; }
+  article { display:flow-root; }
+</style>

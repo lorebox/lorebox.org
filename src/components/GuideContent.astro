@@ -1,0 +1,28 @@
+---
+import ImageViewer from './ImageViewer.astro';
+import MarkdownContent from '@astrojs/starlight/components/MarkdownContent.astro';
+import GuideFinder from './GuideFinder.astro';
+const { entry } = Astro.locals.starlightRoute;
+---
+{entry.id === 'docs' && <GuideFinder />}
+<MarkdownContent>
+  <slot />
+</MarkdownContent>
+<ImageViewer />
+<script>
+  import { openImage, viewer } from '../image-viewer';
+  for (const image of document.querySelectorAll<HTMLImageElement>('.sl-markdown-content figure img')) {
+    const button = document.createElement('button');
+    button.className = 'zoom-image';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', viewer.dataset.enlarge + ' ' + image.alt);
+    image.replaceWith(button);
+    button.append(image);
+    button.addEventListener('click', () => openImage(image));
+  }
+</script>
+<style>
+  :global(.sl-markdown-content .zoom-image) { display:block; width:fit-content; max-width:100%; margin-inline:auto; border:1px solid var(--border); padding:0; overflow:hidden; border-radius:var(--radius); cursor:zoom-in; }
+  :global(.zoom-image img) { max-width:100%; width:auto; height:auto; display:block; }
+  :global(.sl-markdown-content figcaption) { font-size:.875rem; color:var(--muted-foreground); }
+</style>

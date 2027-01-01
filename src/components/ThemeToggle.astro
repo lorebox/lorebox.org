@@ -1,0 +1,43 @@
+---
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+import { ui } from '../../tools/content.mjs';
+---
+<button type="button" data-theme-toggle>
+  <span class="dark-action">
+    <Moon size={18} aria-hidden="true" />
+    <span>{ui.dark}</span>
+  </span>
+  <span class="light-action">
+    <Sun size={18} aria-hidden="true" />
+    <span>{ui.light}</span>
+  </span>
+</button>
+<script>
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('starlight-theme', next);
+    } catch { /* Keep the current page usable without storage. */ }
+  });
+</script>
+<style>
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    background: transparent;
+    color: var(--foreground);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  button:hover { background: var(--muted); }
+  button > span { display: flex; }
+  span > span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  :global([data-theme="dark"]) .dark-action,
+  :global(:root:not([data-theme="dark"])) .light-action { display: none; }
+</style>

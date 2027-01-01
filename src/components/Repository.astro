@@ -1,0 +1,26 @@
+---
+import grid from '../assets/screenshots/homepage.asset-grid.png';
+const { lang, alt } = Astro.props;
+---
+<figure lang="en">
+  <a data-shot href={grid.src} lang={lang}>
+    <img src={grid.src} width={grid.width} height={grid.height} alt={alt} fetchpriority="high" />
+  </a>
+</figure>
+<style>
+  figure { margin:0; }
+  a {
+    display:block;
+    overflow:hidden;
+    aspect-ratio:2 / 1;
+    border-radius:1rem;
+    border:1px solid var(--border);
+    box-shadow:0 0 0 7px color-mix(in srgb,var(--link) 7%,transparent),0 22px 60px -20px #39237f40;
+    cursor:zoom-in;
+  }
+  img { display:block; width:100%; height:auto; }
+  @media (max-width: 42rem) {
+    a { aspect-ratio: 1.65; border-radius:.65rem; }
+    img { width:121.5%; max-width:none; transform:translateX(-17.7%); }
+  }
+</style>

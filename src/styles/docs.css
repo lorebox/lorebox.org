@@ -1,0 +1,149 @@
+@import './navigation.css';
+
+/* Black's desktop navigation starts at 64rem. Keep the menu until then. */
+@media (max-width: 63.999rem) {
+  black-menu-button button { display: inline-flex !important; }
+  black-menu-button .label { white-space: nowrap; }
+}
+@media (min-width: 64rem) {
+  black-menu-button { display: none; }
+}
+.docs-header :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (width < 48rem) {
+  .docs-header site-search { display:flex; }
+  .docs-header site-search::after,
+  .docs-header site-search > button > span { display:none; }
+  .docs-header site-search > button[data-open-modal] { padding:.5rem; width:2rem; }
+  .docs-header site-search > button[data-open-modal] svg { display:block; }
+}
+
+/* Pages without an on-page outline still need Black's reading column. */
+[data-has-sidebar]:not([data-has-toc]) .main-pane {
+  max-width: 42rem;
+  padding: 2rem 1rem;
+}
+.sl-markdown-content > :first-child h2:first-child,
+.sl-markdown-content > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+.sl-markdown-content > section + section h2 { margin-top: 1.5rem; padding: 0; }
+
+/* Black reserves the side outline for wide screens. Use Starlight's
+   built-in disclosure everywhere below that breakpoint. */
+@media (width < 80rem) {
+  :root[data-has-toc] { --sl-mobile-toc-height: 3rem; }
+  [data-has-toc] .main-frame { padding-top: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height)); }
+  .right-sidebar-container, .right-sidebar, .right-sidebar > div:first-child,
+  mobile-starlight-toc { display: contents; }
+  .right-sidebar-panel { display: none; }
+  mobile-starlight-toc nav { inset-inline-start: 0; }
+  @media (min-width: 64rem) {
+    mobile-starlight-toc nav { inset-inline-start: var(--sl-content-inline-start); }
+  }
+}
+
+@media (width < 48rem) {
+  .sl-markdown-content td, .sl-markdown-content td code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+/* Black fixes sidebar links at 30px. Let longer titles occupy multiple lines. */
+nav.sidebar a.entry-link {
+  width: 100%;
+  min-height: 30px;
+  height: auto;
+  line-height: 1.4;
+  padding-block: 0.375rem;
+  overflow-wrap: anywhere;
+}
+nav.sidebar a.entry-link > .entry-link-inner { max-width: 100%; }
+
+/* Keep light search surfaces distinct from the dimmed page. */
+:root[data-theme="light"] .docs-header site-search {
+  & > button[data-open-modal] {
+    background: var(--background);
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    padding-inline: 0.625rem;
+  }
+  & > button[data-open-modal]:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  & > button[data-open-modal] svg {
+    display: block;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+  @media (width < 48rem) {
+    & > button[data-open-modal] {
+      justify-content: center;
+      padding: 0;
+    }
+  }
+  & dialog {
+    background: var(--background);
+    border-color: var(--border);
+  }
+  @media (width < 50rem) {
+    & dialog { width: 100vw; max-width: 100vw; border: 0; }
+  }
+  & dialog::backdrop { background: rgb(15 18 25 / 24%); }
+  @media (min-width: 50rem) {
+    & dialog {
+      min-height: 0;
+      border-radius: 1rem;
+      box-shadow: 0 16px 48px rgb(0 0 0 / 14%);
+    }
+    & .dialog-frame { padding: 1rem; }
+  }
+  & #starlight__search {
+    --sl-color-gray-6: var(--muted);
+    --sl-color-gray-4: var(--border);
+    --sl-color-gray-5: var(--border);
+    --sl-color-accent-low: var(--muted);
+    --sl-color-accent-high: var(--muted-foreground);
+    --sl-search-corners: var(--radius);
+  }
+  & #starlight__search .pagefind-ui__search-input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+  }
+  & #starlight__search .pagefind-ui__search-input:focus {
+    outline: 1px solid var(--muted-foreground);
+    outline-offset: 0;
+    box-shadow: 0 0 0 4px rgb(0 0 0 / 5%);
+    background: var(--background);
+  }
+}
+
+/* Starlight saves and restores the pane's scroll position before first paint.
+   Black normally scrolls its inner content instead. */
+@media (min-width: 64rem) {
+  nav.sidebar .sidebar-pane {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  nav.sidebar .sidebar-content {
+    flex: none;
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) { animation-duration: 140ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root) { animation-duration: 0s; }
+}

@@ -1,0 +1,22 @@
+---
+const { labels, links } = Astro.props;
+---
+<div class="project-actions">
+  <a href="/docs/maxloreserver/install/"><slot name="docs"/>{labels.docs}</a>
+  {['github', 'source'].map(key => links[key]
+    ? <a href={links[key]}><slot name={key}/>{labels[key]}</a>
+    : <button type="button" disabled><slot name={key}/>{labels[key]}</button>)}
+</div>
+<style>
+  .project-actions { display:flex; flex-wrap:wrap; gap:.8rem 1rem; justify-content:center; margin-top:2rem; }
+  a,button { display:inline-flex; align-items:center; gap:.45rem; font-size:.95rem; font-weight:560; text-decoration:none; }
+  a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .project-actions > * { height:3rem; padding:0 1.2rem; box-sizing:border-box; border-radius:var(--radius); background:var(--background); border:1px solid var(--border); color:var(--foreground); }
+  .project-actions a:first-child { background:var(--primary); color:var(--primary-foreground); border-color:transparent; }
+  .project-actions button:disabled { font-family:inherit; color:var(--secondary-text); background:var(--background); border:1px solid var(--border); cursor:not-allowed; }
+  @media(max-width:36rem) {
+    .project-actions { gap:.6rem; }
+    .project-actions > * { font-size:.85rem; padding:0 .55rem; justify-content:center; }
+    .project-actions a { width:100%; max-width:19rem; margin:0 15%; }
+  }
+</style>

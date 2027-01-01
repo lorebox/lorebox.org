@@ -1,0 +1,204 @@
+{
+  "lang": "en",
+  "title": "LoreBox · Collaborate on code and digital assets",
+  "intro": "A self-hosted platform that makes Lore easier to use, manage, and share across your team.",
+  "action": "View Docs",
+  "overview": {
+    "heading": "LoreBox ",
+    "accent": "makes Lore easy.",
+    "nav": "Features",
+    "demo": "Try Demo",
+    "gridAlt": "Maps, materials, textures, and image thumbnails in the Content/Lookdev folder of the Horizon repository",
+    "features": {
+      "browse": {
+        "title": "Browse files",
+        "description": "Check file locks in the list or switch to the grid for asset previews.",
+        "alts": [
+          "File list with lock badges",
+          "Asset thumbnails in grid view"
+        ]
+      },
+      "diff": {
+        "title": "Diffs and comments",
+        "description": "Compare revisions and discuss changes right next to the lines they affect.",
+        "alts": [
+          "Review comments on a changed line",
+          "Line-by-line comparison of two revisions"
+        ]
+      },
+      "locks": {
+        "title": "File locks",
+        "description": "Filter locks by branch, teammate, or path to see who’s editing an asset.",
+        "alts": [
+          "Files locked by several teammates and the times they were locked"
+        ]
+      },
+      "graph": {
+        "title": "Commit graph",
+        "description": "Follow commits across branches and see where work diverged.",
+        "alts": [
+          "Horizon history branching into landing and weather revisions"
+        ]
+      },
+      "rules": {
+        "title": "Push rules",
+        "description": "MaxLoreServer checks branches and file paths before accepting a push.",
+        "alts": [
+          "Prohibited filenames and protected paths",
+          "Branch patterns and commit message rules"
+        ]
+      },
+      "hooks": {
+        "title": "External webhooks",
+        "description": "Both Lore Server and MaxLoreServer support notifications for comments and for repositories created or deleted in a space. Branch events require MaxLoreServer.",
+        "alts": [
+          "Webhook events and branch filters",
+          "Sample push event headers and request body"
+        ]
+      },
+      "roles": {
+        "title": "Accounts and roles",
+        "description": "Manage accounts centrally and set separate permissions for spaces and repositories.",
+        "alts": [
+          "Site users and linked accounts",
+          "Permissions for repository and space roles"
+        ]
+      },
+      "site": {
+        "title": "Site administration",
+        "description": "Manage sign-ups, spaces, repositories, uploads, S3, and email. Connect a compatible MaxLoreServer to check the handshake and see whether managed scripts have synced.",
+        "alts": [
+          "Lore Server connection and handshake status",
+          "Upload and S3-compatible storage settings",
+          "SMTP server and sender settings"
+        ]
+      }
+    },
+    "servers": {
+      "title": "Choose your Lore Server",
+      "standard": {
+        "title": "Your own Lore Server",
+        "intro": "Keep your existing Lore Server and connect it to LoreBox.",
+        "details": "Manage repositories, browse files, and set team roles and permissions right in your browser.",
+        "link": "Connect your server"
+      },
+      "custom": {
+        "intro": "Run MaxLoreServer on its own to notify your HTTP service, or connect it to LoreBox to manage server scripts centrally.",
+        "details": "Once registered and configured, it connects to LoreBox on startup for push rules, push and branch activity, and branch webhooks."
+      }
+    },
+    "closing": "Get to know LoreBox",
+    "guide": "Browse the Docs",
+    "server": {
+      "name": "MaxLoreServer",
+      "intro": "Simplify deployment, configuration, and day-to-day operations. Use HTTP hooks to send repository events to your own services. Connect to LoreBox for push rules, branch webhooks, and centralized script management.",
+      "more": "Explore MaxLoreServer",
+      "compare": "Which Lore Server is right for you?",
+      "features": [
+        [
+          "Connect to LoreBox",
+          true
+        ],
+        [
+          "Manage repositories, space members, and roles",
+          true
+        ],
+        [
+          "Browse files and thumbnails, compare versions, and comment on changes",
+          true
+        ],
+        [
+          "Track comments and get notified when repositories are created or deleted in a space",
+          true
+        ],
+        [
+          "Enforce push rules",
+          false
+        ],
+        [
+          "Track pushes, branch creation, and branch archiving",
+          false
+        ],
+        [
+          "Use branch webhooks to run external checks or trigger builds",
+          false
+        ],
+        [
+          "Manage Command Hooks centrally in LoreBox",
+          false
+        ]
+      ],
+      "choose": "Read the full comparison",
+      "actions": {
+        "docs": "View docs",
+        "github": "View on GitHub",
+        "source": "Download latest source"
+      },
+      "sections": {
+        "integration": {
+          "title": "Native LoreBox integration",
+          "text": "Register MaxLoreServer in LoreBox, apply the configuration, and restart the instance. It connects automatically and negotiates which hooks are available. Administrators can check the handshake result and compare assigned and active script counts to verify that the rules are in sync.",
+          "links": {
+            "servers/register": "Connect to LoreBox",
+            "servers/status": "Check server status"
+          },
+          "alts": [
+            "MaxLoreServer connection status and Command Hooks sync results in LoreBox"
+          ]
+        },
+        "push": {
+          "title": "Enforce team rules on every push",
+          "text": "Before accepting a push, LoreBox checks rules for the target branch and file paths. A Pre webhook lets an external service approve or reject the push. After a successful push, LoreBox records branch activity and can use a Post webhook to trigger a build or send a notification.",
+          "links": {
+            "rules/configure": "Configure push rules",
+            "hooks/configure": "Configure webhooks",
+            "events": "Verify push events"
+          },
+          "alts": [
+            "Push rule panel on the right showing prohibited filenames and protected paths",
+            "Webhook panel on the right showing event and branch settings"
+          ]
+        },
+        "commands": {
+          "title": "Manage server scripts in one place",
+          "text": "Site administrators can write scripts in LoreBox under Command Hooks and choose the event, execution phase, and target instances. Scripts run locally on each target server. On compatible instances that accept managed scripts, rules take effect as soon as they sync, without a restart.",
+          "links": {
+            "admin/command-hooks": "Manage Command Hooks",
+            "maxloreserver/command-hooks": "Troubleshoot sync issues"
+          },
+          "alts": [
+            "Command Hooks list showing rules, execution phases, and target servers"
+          ]
+        },
+        "http": {
+          "title": "Send repository events to your own services",
+          "text": "Run MaxLoreServer without LoreBox and set a hook URL to send events directly to your HTTP service. Use a pre route to check a push before the write, a post route to start a build after a successful push, and a response route to return a message to the person who pushed.",
+          "links": {
+            "maxloreserver/http-hooks": "Set up a standalone HTTP hook"
+          }
+        }
+      },
+      "operations": "Simpler deployment and maintenance",
+      "tasks": {
+        "install": {
+          "title": "Get up and running",
+          "text": "On Linux, macOS, or Windows, extract the application package, check the listen address and data directory, and run the startup script.",
+          "label": "Installation guide"
+        },
+        "operations": {
+          "title": "Configuration and logs",
+          "text": "Set the listen address, data directory, and hooks in local.toml. Check server.log and app.log to troubleshoot service and event delivery issues.",
+          "label": "Operations guide"
+        },
+        "upgrade": {
+          "title": "Upgrades and rollbacks",
+          "text": "Before upgrading, check for undelivered notifications and back up your repository data, configuration, and script cache. Verify the service afterward and restore the previous version if needed.",
+          "label": "Upgrade instructions"
+        }
+      },
+      "closing": "Get started with MaxLoreServer",
+      "subtitle": "Run it on its own or connect it to your LoreBox instance.",
+      "tagline": "An enhanced LoreServer built on the official Lore Server."
+    }
+  }
+}
