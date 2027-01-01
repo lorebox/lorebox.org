@@ -53,6 +53,9 @@ jobs:
           if-no-files-found: error
 
   publish:
+    outputs:
+      release: ${{ steps.release.outputs.release }}
+      digest: ${{ steps.release.outputs.digest }}
     needs: verify
     if: github.event_name == 'push' && github.ref_type == 'tag' && needs.verify.outputs.commit != ''
     permissions:
@@ -66,6 +69,7 @@ jobs:
           merge-multiple: true
           path: out
       - name: Publish verified archives
+        id: release
         working-directory: out
         shell: bash
         env:
@@ -106,3 +110,116 @@ jobs:
           done
           verify_target
           gh release edit "$tag" --draft=false
+          release=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq .id)
+          [[ $release =~ ^[0-9]+$ ]]
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$base.tar.gz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: [verify, publish]
+    if: github.repository == 'lorebox/lorebox.org' && github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: read
+    environment: production
+    concurrency:
+      group: lorebox-org-production
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.13.0'
+          package-manager-cache: false
+      - name: Install deployment CLI
+        run: npm install --global --ignore-scripts wrangler@4.177.0
+      - name: Verify published site
+        id: prepare
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          RELEASE: ${{ needs.publish.outputs.release }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          archive="lorebox.org-$tag.tar.gz"
+          current=$(gh api "repos/$GH_REPO/commits/refs%2Ftags%2F$tag" --jq .sha)
+          [[ $current == "$COMMIT" ]]
+          gh release download "$tag" --pattern "$archive" --pattern SHA256SUMS
+          gh api "repos/$GH_REPO/releases" --paginate --slurp > releases.json
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, re, tarfile
+          from pathlib import Path, PurePosixPath
+
+          def version(name):
+              if re.fullmatch(r'v[1-9][0-9]{3}\.\d{2}\.\d{2}(\.[1-9]\d*)?', name):
+                  parts = list(map(int, name[1:].split('.')))
+                  try:
+                      return datetime.date(*parts[:3]), parts[3] if len(parts) == 4 else 0
+                  except ValueError:
+                      pass
+
+          tag = os.environ['GITHUB_REF_NAME']
+          target = version(tag)
+          releases = [r for page in json.loads(Path('releases.json').read_text()) for r in page
+                      if r['draft'] is False and r['prerelease'] is False]
+          if not target or [str(r['id']) for r in releases if r['tag_name'] == tag] != [os.environ['RELEASE']]:
+              raise SystemExit('Public release identity mismatch')
+          if any(v > target for r in releases if (v := version(r['tag_name']))):
+              raise SystemExit('A newer release exists')
+
+          archive = Path(f'lorebox.org-{tag}.tar.gz')
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          if digest != os.environ['DIGEST'] or Path('SHA256SUMS').read_text().splitlines()[0] != f'{digest}  {archive}':
+              raise SystemExit('Release digest mismatch')
+          root = Path('site')
+          root.mkdir()
+          with tarfile.open(archive, 'r:gz') as bundle:
+              for entry in bundle:
+                  path = PurePosixPath(entry.name)
+                  if (path.is_absolute() or '..' in path.parts or not (entry.isfile() or entry.isdir())
+                          or path.name in {'_redirects', '_headers', '_worker.js', '.assetsignore'}):
+                      raise SystemExit('Unexpected archive entry')
+              bundle.extractall(root, filter='data')
+          for name in ['index.html', '404.html', 'docs/index.html', 'pagefind/pagefind.js', 'pagefind/pagefind-entry.json']:
+              if not (root / name).is_file():
+                  raise SystemExit(f'Missing {name}')
+          PY
+          echo "Publishing release $RELEASE for $tag ($COMMIT) SHA256 $DIGEST"
+      - name: Upload static assets
+        id: upload
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing account}" "${CLOUDFLARE_API_TOKEN:?Missing token}"
+          cat > wrangler.json <<'JSON'
+          {
+            "name": "lorebox-org",
+            "compatibility_date": "2026-12-01",
+            "assets": {"directory": "./site", "not_found_handling": "404-page"}
+          }
+          JSON
+          wrangler deploy --config wrangler.json --message "$GITHUB_REF_NAME"
+      - name: Check live site after upload
+        id: probe
+        shell: bash
+        run: |
+          echo 'Upload completed. Check the deployed version before retrying or rolling back.'
+          check() {
+            curl -fsS --max-time 15 "https://lorebox.org$1" | cmp -s - "site/$2"
+          }
+          for attempt in {1..6}; do
+            if check / index.html && check /docs/ docs/index.html &&
+               check /pagefind/pagefind.js pagefind/pagefind.js &&
+               check /pagefind/pagefind-entry.json pagefind/pagefind-entry.json &&
+               [[ $(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' https://lorebox.org/__missing_site_probe__) == 404 ]]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Live verification failed after deployment' >&2
+          exit 1
