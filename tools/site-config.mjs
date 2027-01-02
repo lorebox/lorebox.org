@@ -15,6 +15,10 @@ function eventLinks({ guide }) {
         if (!guide) return child.children;
         child.url = child.url.replace(/^\/docs\/[^/]+\/events\/?/, `/docs/${guide}/`);
       }
+      if (child.type === 'link' && child.url.startsWith('https://github.com/')) {
+        child.data ??= {};
+        child.data.hProperties = {...child.data.hProperties,...ui.newWindow};
+      }
       visit(child);
       return child;
     });

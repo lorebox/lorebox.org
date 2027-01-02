@@ -4,6 +4,8 @@ LoreBox is a self-hosted collaboration platform where developers and creators ma
 
 Astro generates the static site, Starlight powers the help center, and Pagefind provides full-text search. You can edit and preview the site locally without installing LoreBox or connecting to a running LoreBox server.
 
+[LoreBox](https://github.com/lorebox/lorebox) · [MaxLoreServer](https://github.com/lorebox/maxloreserver) · [Download a package](https://lorebox.org/maxloreserver/)
+
 ## Local development
 
 Use Node.js 26.13.0 and npm 12.2.2.

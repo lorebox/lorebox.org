@@ -8,6 +8,8 @@ description: Preserve repositories, settings, and cached scripts, verify an upgr
 - **Outstanding notifications.** Look for unconfirmed `post` events in `logs/app.log`. A restart clears the in-memory retry queue. Compare records with the receiver to avoid missing or processing events twice.
 - **Remote scripts.** Instances using `discovery` accept managed scripts by default after upgrading to a version that supports them. To opt out, [disable managed scripts locally](/docs/maxloreserver/command-hooks/) before the new program starts for the first time. Older versions do not recognize this setting.
 
+Choose the target version from [GitHub Releases](https://github.com/lorebox/maxloreserver/releases). Follow the [installation guide](/docs/maxloreserver/install/) to select and verify the package.
+
 ## Upgrade in the existing application directory
 
 1. Schedule maintenance and pause writes. Record the current version, repositories, branches, and a historical file you can verify. [Stop the service gracefully](/docs/maxloreserver/operations/).

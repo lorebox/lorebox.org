@@ -1,4 +1,5 @@
 ---
+import { Icon } from '@astrojs/starlight/components';
 import ImageViewer from './ImageViewer.astro';
 import { ui } from '../../tools/content.mjs';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
@@ -18,7 +19,7 @@ const copy = home.overview;
     <h1>{copy.heading}<span>{copy.accent}</span></h1>
     <p>{home.intro}</p>
     <div class="actions">
-      <a href="/docs/"><BookOpen size={17} aria-hidden="true"/>{home.action}</a>
+      <a {...ui.newWindow} href="/docs/"><BookOpen size={17} aria-hidden="true"/>{home.action}</a>
       <button type="button" disabled title={ui.comingSoon}>
         <Play size={17} aria-hidden="true"/>{copy.demo ?? ui.demo}
       </button>
@@ -32,7 +33,13 @@ const copy = home.overview;
     {copy.server && copy.servers && <ServerChoices servers={copy.servers} server={copy.server} />}
   </div>
 </main>
-<footer><strong>{copy.closing}</strong><a href="/docs/">{copy.guide}<ArrowRight size={17}/></a></footer>
+<footer>
+  <strong>{copy.closing}</strong>
+  <a {...ui.newWindow} href="/docs/">{copy.guide}<ArrowRight size={17}/></a>
+  <a {...ui.newWindow} title={ui.github} class="source" href="https://github.com/lorebox/lorebox.org">
+    <Icon name="github" size="16px" />{ui.siteSource}
+  </a>
+</footer>
 <ImageViewer />
 <style>
   main { --hero-overlap: clamp(9rem, 18vw, 19rem); }
@@ -47,11 +54,13 @@ const copy = home.overview;
   p { color:var(--secondary-text); line-height:1.8; }
   .hero p { max-width:54em; margin:1.25rem auto 2rem; font-size:clamp(1rem,1.3vw,1.125rem); }
   .actions,footer,a,button { display:flex; align-items:center; justify-content:center; gap:.8rem; }
-  a,button { border-radius:var(--radius); background:var(--primary); color:var(--primary-foreground); padding:.85rem 1.4rem; text-decoration:none; font-weight:550; font-size:.96rem; }
-  a:hover { filter:brightness(1.12); box-shadow:0 3px 12px #6746b522; }
+  a:not(.source),button { border-radius:var(--radius); background:var(--primary); color:var(--primary-foreground); padding:.85rem 1.4rem; text-decoration:none; font-weight:550; font-size:.96rem; }
+  a:not(.source):hover { filter:brightness(1.12); box-shadow:0 3px 12px #6746b522; }
   button { border:0; font-family:inherit; cursor:not-allowed; color:var(--secondary-text); background:var(--background); box-shadow:inset 0 0 0 1px var(--border); }
   .wrap { position:relative; margin:calc(-1 * var(--hero-overlap)) auto 0; width:min(90%,67rem); }
   #features { text-align:center; padding-top:4rem; scroll-margin-top:1rem; }
+  .source { gap:.4rem; font-size:.9rem; color:var(--foreground); text-decoration:none; }
+  .source:hover { text-decoration:underline; text-underline-offset:.2em; }
   footer { padding:3rem 1rem; flex-direction:column; gap:1.25rem; background:var(--muted); font-size:1.5rem; }
   @media(max-width:42rem){
     h1 { font-size:clamp(2rem,10vw,3.5rem); }
@@ -59,7 +68,7 @@ const copy = home.overview;
     h1:lang(en) { font-size:clamp(1.5rem,7.1vw,3rem); }
     .hero { padding-block:3rem calc(3rem + var(--hero-overlap)); }
     .actions { flex-wrap:wrap; }
-    a,button { font-size:.88rem; padding:.8rem .9rem; gap:.5rem; }
+    a:not(.source),button { font-size:.88rem; padding:.8rem .9rem; gap:.5rem; }
     #features { padding-top:2.5rem; }
   }
 </style>

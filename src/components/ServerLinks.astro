@@ -1,22 +1,60 @@
 ---
-const { labels, links } = Astro.props;
+import { ui } from '../../tools/content.mjs';
+import { packages, repository } from '../server-downloads.mjs';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+const { labels } = Astro.props;
+const files = packages();
 ---
 <div class="project-actions">
-  <a href="/docs/maxloreserver/install/"><slot name="docs"/>{labels.docs}</a>
-  {['github', 'source'].map(key => links[key]
-    ? <a href={links[key]}><slot name={key}/>{labels[key]}</a>
-    : <button type="button" disabled><slot name={key}/>{labels[key]}</button>)}
+  <a {...ui.newWindow} href="/docs/maxloreserver/install/"><slot name="docs"/>{labels.docs}</a>
+  <a {...ui.newWindow} title={ui.github} href={repository}><slot name="github"/>{labels.github}</a>
+  <div class="picker">
+    <button type="button" aria-expanded="false" aria-controls="packages" disabled={!files.length}>
+      <slot name="download"/>{labels.download}<ChevronDown size={16}/>
+    </button>
+    <div id="packages" hidden>
+      {files.map(({label,url}) => <a href={url}>{label}</a>)}
+    </div>
+  </div>
 </div>
+<script>
+  const picker = document.querySelector('.project-actions .picker')!;
+  const button = picker.querySelector('button')!;
+  const panel = document.getElementById('packages')!;
+  function expand(open: boolean) {
+    panel.hidden = !open;
+    if (open) panel.scrollIntoView({block:"nearest"});
+    button.setAttribute('aria-expanded',String(open));
+  }
+  button.addEventListener('click', () => expand(panel.hidden));
+  document.addEventListener('click', event => {
+    if (!button.contains(event.target as Node)) expand(false);
+  });
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      expand(false);
+      button.focus();
+    }
+  });
+  picker.addEventListener('focusout', event => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget as Node)) expand(false);
+  });
+</script>
 <style>
   .project-actions { display:flex; flex-wrap:wrap; gap:.8rem 1rem; justify-content:center; margin-top:2rem; }
-  a,button { display:inline-flex; align-items:center; gap:.45rem; font-size:.95rem; font-weight:560; text-decoration:none; }
+  a,button { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; font:inherit; font-size:.95rem; font-weight:560; text-decoration:none; color:var(--foreground); }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
-  .project-actions > * { height:3rem; padding:0 1.2rem; box-sizing:border-box; border-radius:var(--radius); background:var(--background); border:1px solid var(--border); color:var(--foreground); }
-  .project-actions a:first-child { background:var(--primary); color:var(--primary-foreground); border-color:transparent; }
-  .project-actions button:disabled { font-family:inherit; color:var(--secondary-text); background:var(--background); border:1px solid var(--border); cursor:not-allowed; }
-  @media(max-width:36rem) {
-    .project-actions { gap:.6rem; }
-    .project-actions > * { font-size:.85rem; padding:0 .55rem; justify-content:center; }
-    .project-actions a { width:100%; max-width:19rem; margin:0 15%; }
+  .project-actions > a,button { height:3rem; padding:0 1.2rem; box-sizing:border-box; border-radius:var(--radius); background:var(--background); border:1px solid var(--border); }
+  .project-actions > a:first-child { background:var(--primary); color:var(--primary-foreground); border-color:transparent; }
+  button { cursor:pointer; width:100%; }
+  button:disabled { cursor:not-allowed; color:var(--secondary-text); }
+  .picker { position:relative; }
+  #packages { position:absolute; z-index:2; top:calc(100% + .4rem); right:0; min-width:100%; width:max-content; padding:.35rem; background:var(--background); border:1px solid var(--border); border-radius:var(--radius); box-shadow:0 8px 24px #0002; box-sizing:border-box; }
+  #packages a { display:flex; justify-content:flex-start; padding:.7rem; border-radius:var(--radius); }
+  #packages a:is(:hover,:focus-visible) { background:var(--muted); }
+  @media(max-width:44rem) {
+    .project-actions { flex-direction:column; align-items:center; gap:.6rem; }
+    .project-actions > * { width:min(100%,19rem); }
+    #packages { width:100%; }
   }
 </style>

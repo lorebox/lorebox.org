@@ -132,7 +132,7 @@
       "actions": {
         "docs": "View docs",
         "github": "View on GitHub",
-        "source": "Download latest source"
+        "download": "Download package"
       },
       "sections": {
         "integration": {
@@ -198,7 +198,7 @@
       },
       "closing": "Get started with MaxLoreServer",
       "subtitle": "Run it on its own or connect it to your LoreBox instance.",
-      "tagline": "An enhanced LoreServer built on the official Lore Server."
+      "tagline": "MaxLoreServer is an open-source repository service based on Lore Server. Run it independently or connect it to LoreBox."
     }
   }
 }

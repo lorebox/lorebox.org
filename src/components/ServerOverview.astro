@@ -2,7 +2,6 @@
 import ServerLinks from './ServerLinks.astro';
 import ImageViewer from './ImageViewer.astro';
 import { ui } from '../../tools/content.mjs';
-import { projectLinks } from '../server-downloads.mjs';
 import Copy from '@lucide/astro/icons/copy';
 import FileCode from '@lucide/astro/icons/file-code';
 import { Code } from 'astro:components';
@@ -49,10 +48,10 @@ url = "https://ci.example/status"`;
   <h1>{server.name}</h1>
   <p class="tagline">{server.tagline}</p>
   <p>{server.intro}</p>
-  <ServerLinks labels={server.actions} links={projectLinks()}>
+  <ServerLinks labels={server.actions}>
     <BookOpen slot="docs" size={18}/>
     <Icon slot="github" name="github" size="1.1rem"/>
-    <Download slot="source" size={18}/>
+    <Download slot="download" size={18}/>
   </ServerLinks>
 </div>
 <div class="capabilities">
@@ -62,7 +61,7 @@ url = "https://ci.example/status"`;
       <p>{text}</p>
       <div class="links">
         {Object.entries(links).map(([path,label]) => (path !== "events" || eventGuide) &&
-          <a href={'/docs/'+(path === 'events' ? eventGuide : path)+'/'}>{label}<ArrowRight size={16}/></a>)}
+          <a {...ui.newWindow} href={'/docs/'+(path === 'events' ? eventGuide : path)+'/'}>{label}<ArrowRight size={16}/></a>)}
       </div>
     </div>
     <div class="media">
@@ -85,7 +84,7 @@ url = "https://ci.example/status"`;
         return <div>
           <Glyph size={26} aria-hidden="true"/>
           <h3>{title}</h3><p>{text}</p>
-          <a href={'/docs/maxloreserver/'+path+'/'}>{label}<ArrowRight size={16}/></a>
+          <a {...ui.newWindow} href={'/docs/maxloreserver/'+path+'/'}>{label}<ArrowRight size={16}/></a>
         </div>
       })}
     </div>

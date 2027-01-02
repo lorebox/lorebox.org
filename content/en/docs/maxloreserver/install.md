@@ -7,7 +7,9 @@ MaxLoreServer is a repository service based on Lore Server. You can run it indep
 
 ## Choose a package
 
-Choose a release package from the maintainer that matches your host. Use `.tar.gz` on Linux or macOS and `.zip` on Windows. For a Mac with Apple silicon, choose `darwin-arm64`. Check the release manifest for available platforms. For an existing instance, [plan your upgrade and backup](/docs/maxloreserver/upgrade/) before replacing any files.
+Open **Download package** on the [MaxLoreServer page](/maxloreserver/). Choose the platform of the server that will run the service. Linux x64, Linux ARM64, and macOS (Apple silicon) use `.tar.gz`. Windows x64 uses `.zip`. For an existing instance, [plan your upgrade and backup](/docs/maxloreserver/upgrade/) before replacing any files.
+
+Find the exact package filename in [GitHub Releases](https://github.com/lorebox/maxloreserver/releases) and download `SHA256SUMS` from that release. Run `sha256sum filename` on Linux, `shasum -a 256 filename` on macOS, or `Get-FileHash filename -Algorithm SHA256` in Windows PowerShell. Replace `filename` with the package name. Stop if the result differs from the checksum listed for that file.
 
 Use a dedicated service account and extract the archive into an empty directory. Replace `package` with the actual filename stem.
 

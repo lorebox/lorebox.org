@@ -30,7 +30,8 @@ for (const width of [320, 360, 480, 1280]) {
     await expect(brand).toHaveCSS('outline-style', 'solid');
     const help = page.getByRole('navigation').getByRole('link', { name: labels.docs, exact: true });
     await expect(help).toHaveCSS('font-family', /Inter Variable/);
-    await help.click();
+    await expect(help).toHaveAttribute('target','_blank');
+    await page.goto('/docs/');
     await expect(page).toHaveURL(/\/docs\/$/);
     await expect(page.getByRole('banner')).toHaveCSS('height', '56px');
     await expect(logo).toBeVisible();
@@ -218,8 +219,9 @@ test('cube field stays static at narrow and touch-only widths', async ({ browser
     const header = await page.locator('header').boundingBox();
     expect((await backdrop.boundingBox()).y).toBeCloseTo(header.y + header.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    const popup = page.waitForEvent('popup');
     await page.locator('.hero a').tap();
-    await expect(page).toHaveURL(/\/docs\/$/, { timeout: 15000 });
+    await expect(await popup).toHaveURL(/\/docs\/$/);
     await page.goto(baseURL);
     const cdp = await context.newCDPSession(page);
     const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
@@ -369,8 +371,9 @@ test('cube field retains a static illustration when animation is unavailable', a
     await staticPage.goto(baseURL);
     await expect(staticPage.locator('.cube-backdrop svg')).toBeVisible();
     await expect(staticPage.locator('.cube-backdrop canvas')).toBeHidden();
+    const popup = staticPage.waitForEvent('popup');
     await staticPage.locator('.hero a').click();
-    await expect(staticPage).toHaveURL(/\/docs\/$/);
+    await expect(await popup).toHaveURL(/\/docs\/$/);
   } finally {
     await context.close();
   }
@@ -378,9 +381,9 @@ test('cube field retains a static illustration when animation is unavailable', a
 
 test('the homepage keeps MaxLoreServer out of the header', async ({ page }) => {
   await page.goto('/');
-  const github = page.getByRole('img', { name: /GitHub/ });
+  const github = page.locator('a.github');
   await expect(github).toBeVisible({timeout: 2000});
-  await expect(github.locator('xpath=ancestor::a')).toHaveCount(0);
+  await expect(github).toHaveAttribute('href','https://github.com/lorebox/lorebox');
   await expect(page.locator('nav a[href="/maxloreserver/"]')).toHaveCount(0);
   await expect(page.locator('header a[href="/maxloreserver/"]')).toHaveCount(0);
   for (const width of [1440, 1220, 1090, 1024, 768, 360, 320]) {
@@ -469,7 +472,7 @@ test('the homepage closes with server choices and a docs link', async ({page}) =
   await expect(choices.last()).toContainText(labels.rules);
   await expect(page.locator('main')).not.toContainText(labels.terminal);
   await expect(page.locator('main')).not.toContainText(labels.deploy);
-  await expect(page.locator('footer a')).toHaveText(labels.browse);
+  await expect(page.locator('footer a[href="/docs/"]')).toHaveText(labels.browse);
   for (const width of [1440, 820, 375, 320]) {
     await page.setViewportSize({width,height:900});
     const left = await choices.first().boundingBox();
@@ -482,9 +485,11 @@ test('the homepage closes with server choices and a docs link', async ({page}) =
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
+  const popup = page.waitForEvent('popup');
   await choices.first().locator('a').click();
-  await expect(page).toHaveURL('/docs/servers/register/');
-  await expect(page.locator('main')).toContainText('Create server');
+  const guide = await popup;
+  await expect(guide).toHaveURL('/docs/servers/register/');
+  await expect(guide.locator('main')).toContainText('Create server');
 });
 
 test('homepage labels link only the affected features to MaxLoreServer', async ({page}) => {
@@ -548,18 +553,41 @@ test('MaxLoreServer introduces the independent project and guides a server choic
     await expect(page.locator('main a[href="/docs/'+path+'/"]').first()).toBeVisible();
   }
   await expect(page.locator('canvas, main a[download], main a[href="#"]')).toHaveCount(0);
-  await page.locator('main a[href="/docs/servers/choose/"]').first().click();
-  await expect(page).toHaveURL('/docs/servers/choose/');
+  await expect(page.locator('main a[href="/docs/servers/choose/"]').first()).toHaveAttribute('target','_blank');
 });
 
-test('MaxLoreServer keeps unconfigured project links disabled without a release menu', async ({page}) => {
-  await page.goto('/maxloreserver/');
-  const actions = page.locator('.project-actions');
-  await expect(actions.locator('button:disabled')).toHaveCount(2);
-  await expect(actions.locator('a')).toHaveAttribute('href','/docs/maxloreserver/install/');
-  await expect(actions.locator('[aria-expanded], [data-panel], [download]')).toHaveCount(0);
-  await actions.locator('a').press('Enter');
-  await expect(page).toHaveURL('/docs/maxloreserver/install/');
+test('public links and platform downloads', async ({page}) => {
+  for (const path of ['/','/maxloreserver/']) {
+    await page.goto(path);
+    const links = page.locator('a[href^="/docs/"],a[href^="https://github.com/"]:not([href*="/releases/download/"])');
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('target','_blank');
+      await expect(link).toHaveAttribute('rel',/noopener/);
+    }
+    await expect(page.locator('a[href="https://github.com/lorebox/'+(path==='/'?'lorebox.org':'maxloreserver')+'"]')).toHaveCount(1);
+  }
+  const button = page.locator('.project-actions button');
+  await button.press('Enter');
+  await page.keyboard.press('Tab');
+  const files = page.locator('.project-actions a[href*="/releases/download/"]');
+  await expect(files).toHaveCount(4);
+  await expect(files.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+  await expect(files.first()).toBeHidden();
+  await page.setViewportSize({width:320,height:740});
+  await page.route('https://github.com/**', route=>route.fulfill({body:'fixture',headers:{'Content-Disposition':'attachment'}}));
+  for (const file of await files.all()) {
+    await button.click();
+    await expect(file).toBeInViewport();
+    const pending = page.waitForEvent('download');
+    await file.click();
+    expect((await pending).url()).toBe(await file.getAttribute('href'));
+    await expect(file).toBeHidden();
+  }
+  await button.click();
+  await page.mouse.click(2,2);
+  await expect(files.first()).toBeHidden();
 });
 
 test('help landing searches the current guides and restores four picks', async ({page}) => {
@@ -687,3 +715,62 @@ for (const path of ['/', '/maxloreserver/']) {
     expect(await page.evaluate(()=>scrollY)).toBe(y);
   });
 }
+
+test('touch downloads and guide navigation', async ({browser,baseURL}) => {
+  const page = await browser.newPage({baseURL,hasTouch:true,viewport:{width:375,height:760}});
+  try {
+    await page.goto('/maxloreserver/');
+    const picker = page.locator('.picker');
+    await picker.locator('button').tap();
+    await expect(picker.locator('a').last()).toBeInViewport();
+    await page.touchscreen.tap(3,3);
+    await expect(picker.locator('a').last()).toBeHidden();
+    const popup = page.waitForEvent('popup');
+    await page.locator('.project-actions a[href^="/docs/"]').tap();
+    const guide = await popup;
+    await expect(guide).toHaveURL('/docs/maxloreserver/install/');
+    expect(await guide.evaluate(()=>window.opener)).toBeNull();
+    await expect(guide.locator('a[href="https://github.com/lorebox/maxloreserver/releases"]').first()).toHaveAttribute('target','_blank');
+    await guide.locator('main a[href="/docs/maxloreserver/upgrade/"]').first().click();
+    await expect(guide).toHaveURL('/docs/maxloreserver/upgrade/');
+    await expect(page).toHaveURL('/maxloreserver/');
+  } finally {
+    await page.context().close();
+  }
+});
+
+test('GitHub matches theme controls and the website source is a text link', async ({page}) => {
+  await page.goto('/');
+  const github = page.locator('a.github');
+  const theme = page.locator('[data-theme-toggle]');
+  const style = locator => locator.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.width,css.height,css.color,css.borderRadius,css.backgroundColor];
+  });
+  for (const width of [1280,320]) {
+    await page.setViewportSize({width,height:800});
+    await github.hover();
+    const hover = await style(github);
+    await theme.hover();
+    expect(hover).toEqual(await style(theme));
+    await page.mouse.move(0,0);
+    expect(await style(github)).toEqual(await style(theme));
+    await expect(github.locator('svg')).toHaveCSS('width','18px');
+    await theme.click();
+  }
+  const source = page.locator('footer .source');
+  await expect(source.locator('svg')).toBeVisible();
+  await expect(source).toHaveCSS('padding','0px');
+  await expect(source).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+});
+
+test('navigation tooltips describe the available action', async ({page}) => {
+  await page.goto('/');
+  const toggle = page.locator('[data-theme-toggle]');
+  await expect(toggle).toHaveAttribute('title', labels.light, {timeout:1500});
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('title', labels.dark);
+  await expect(page.locator('a.github')).toHaveAttribute('title', /GitHub/);
+  await expect(page.locator('footer .source')).toHaveAttribute('title', /GitHub/);
+  await expect(page.locator('.hero a')).not.toHaveAttribute('title', /.+/);
+});

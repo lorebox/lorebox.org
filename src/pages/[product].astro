@@ -51,14 +51,14 @@ const copy = ui.product;
             </tbody>
           </table>
         </div>
-        <a href="/docs/servers/choose/">{server.choose}<ArrowRight size={16}/></a>
+        <a {...ui.newWindow} href="/docs/servers/choose/">{server.choose}<ArrowRight size={16}/></a>
       </section>
       <footer>
         <Beams reverse/>
         <h2>{server.closing}</h2>
         <p>{server.subtitle}</p>
-        <a href="/docs/maxloreserver/install/">{server.tasks.install.label}<ArrowRight size={16}/></a>
-        <a href="/docs/servers/register/">{server.sections.integration.links["servers/register"]}<ArrowRight size={16}/></a>
+        <a {...ui.newWindow} href="/docs/maxloreserver/install/">{server.tasks.install.label}<ArrowRight size={16}/></a>
+        <a {...ui.newWindow} href="/docs/servers/register/">{server.sections.integration.links["servers/register"]}<ArrowRight size={16}/></a>
       </footer>
     </main>
   </body>

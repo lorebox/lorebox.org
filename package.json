@@ -9,6 +9,7 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "preview": "astro dev",
+    "prebuild": "node tools/sync-downloads.mjs",
     "build": "astro build && node tools/links.mjs",
     "dist": "astro preview",
     "test:preview": "LIVE=1 playwright test",

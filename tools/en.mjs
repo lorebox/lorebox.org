@@ -1,7 +1,9 @@
 export default {
   dark: "Switch to dark mode",
   light: "Switch to light mode",
-  github: "GitHub repository coming soon",
+  github: "View Source Code on GitHub",
+  siteSource: "View Website source",
+  newWindow: { target: "_blank", rel: "noopener noreferrer" },
   main: "Main",
   docs: "Docs",
   enlarge: "Enlarge",

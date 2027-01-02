@@ -11,12 +11,12 @@ const docs = Astro.url.pathname.startsWith('/docs/');
 <nav class="navigation" aria-label={ui.main}>
   <BrandLink />
   {overview && !docs && <a class="docs" href="/#features">{overview.nav}</a>}
-  <a href="/docs/" class="docs" aria-current={docs ? 'location' : undefined}>
+  <a {...ui.newWindow} href="/docs/" class="docs" aria-current={docs ? 'location' : undefined}>
     {ui.docs}
   </a>
   <div class="actions">
     <slot />
-    <span class="github" role="img" aria-label={githubLabel} title={githubLabel}><Icon name="github" size="1.25rem" /></span>
+    <a {...ui.newWindow} href="https://github.com/lorebox/lorebox" class="github" title={githubLabel} aria-label={githubLabel}><Icon name="github" size="18px" /></a>
     <ThemeToggle />
   </div>
 </nav>
@@ -26,7 +26,15 @@ const docs = Astro.url.pathname.startsWith('/docs/');
   a { color: var(--foreground); text-decoration: none; }
   .docs:hover, .docs[aria-current] { color: var(--link); }
   .docs { font-size: .925rem; font-weight: 520; white-space: nowrap; }
-  .github { display:flex; color:var(--secondary-text); }
+  .github {
+    display:grid;
+    place-items:center;
+    width:var(--nav-action-size, 2.5rem);
+    height:var(--nav-action-size, 2.5rem);
+    border-radius:var(--radius);
+    color:var(--foreground);
+  }
+  .github:hover { background:var(--muted); }
   .actions { margin-left: auto; gap: .75rem; }
   @media (max-width: 32rem) {
     .navigation { gap: .875rem; }
@@ -37,5 +45,8 @@ const docs = Astro.url.pathname.startsWith('/docs/');
     .navigation { gap: .5rem; }
     .docs { font-size: .825rem; }
     .actions { gap: 0; }
+  }
+  @media (max-width: 21rem) {
+    .navigation { gap:.375rem; --nav-action-size:2rem; }
   }
 </style>

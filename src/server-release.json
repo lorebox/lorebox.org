@@ -1,0 +1,9 @@
+{
+  "tag": "v0.16.1-maxloreserver.1",
+  "urls": [
+    "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-darwin-arm64.tar.gz",
+    "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-linux-amd64.tar.gz",
+    "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-linux-arm64.tar.gz",
+    "https://github.com/lorebox/maxloreserver/releases/download/v0.16.1-maxloreserver.1/maxloreserver-v0.16.1.1-windows-amd64.zip"
+  ]
+}

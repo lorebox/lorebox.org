@@ -2,7 +2,7 @@
 const Overview = import.meta.env.HAS_OVERVIEW ? (await import('../components/Overview.astro')).default : null;
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import BrandArtwork from '../components/BrandArtwork.astro';
-import { loadHome } from '../../tools/content.mjs';
+import { ui, loadHome } from '../../tools/content.mjs';
 import Navigation from '../components/Navigation.astro';
 import ThemeProvider from '../components/ThemeProvider.astro';
 const home = loadHome();
@@ -22,7 +22,7 @@ const home = loadHome();
       <section>
         <h1>{home.title}</h1>
         <p>{home.intro}</p>
-        <a href="/docs/">{home.action}<ArrowRight size={18} aria-hidden="true" /></a>
+        <a {...ui.newWindow} href="/docs/">{home.action}<ArrowRight size={18} aria-hidden="true" /></a>
       </section>
       <BrandArtwork />
     </main>}
