@@ -9,8 +9,12 @@ test('English entry points work directly and link to each other', async ({ page 
   await expect(page).toHaveURL('/');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const popup = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'View Docs' }).click();
-  await expect(page).toHaveURL('/docs/');
+  const docs = await popup;
+  await expect(docs).toHaveURL('/docs/');
+  await expect(docs.getByRole('heading', { level: 1 })).toHaveText('Help center');
+  await expect(page).toHaveURL('/');
 });
 
 test('English product pages and links are available', async ({ page, request }) => {
